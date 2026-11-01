@@ -4,6 +4,27 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 47 — Accept "hsCode" (HS column: spaces and case ignored)
+
+### Problem
+Header `hsCode` (no space) blocked the manifest: `Cellule N5 : attendu « hs Code »`. The
+slicer and Excelslice already ignore spaces/case on this column (`test` = "HSCODE").
+
+### Solution
+`validateManifest.js` `normH`: spaces ignored for the HS column only, same rule as the slicer.
+Not applied to all headers on purpose: the slicer checks `Connote #`, `Docket #` and `Contact`
+exactly, so a looser match would pass files it then reads with the wrong layout.
+
+### Verification
+Manifeste 607-55998445 newFormat with N5 renamed (same cell as the user's screenshot):
+`hsCode`, `HSCODE`, `HS CODE`, `hs  Code`, ` hscode ` → all PASS, HS mode on, output identical
+to the normal header; `hsCode` identical to the real Excelslice code (17 sheets). `Connote#`
+and `Con tact` still BLOCKED. All 103 local manifests: no status got worse.
+235-96138696: header error gone, now stopped by a real data check (1549 positions declared,
+1809 distinct waybills).
+
+---
+
 ## Session 46 — Accept the Standard layout whose Receiver Name column is labelled "Phone"
 
 ### Problem

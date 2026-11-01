@@ -139,7 +139,13 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
   // Headers are compared after normalization: drop '.'/',' punctuation, collapse
   // whitespace, ignore case — so " Pieces ", "PIECES", "hs  code",
   // "Sender Ref." / "Sender Ref," are all accepted as equal.
-  const normH = (s) => str(s).replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const normH = (s) => {
+    const h = str(s).replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    // The slicer ignores spaces and case on the HS column ("hs Code", "hsCode", "HSCODE"
+    // are the same header), so do the same here. This column only: the slicer checks
+    // others like "Connote #" exactly, a looser match would pass files it misreads.
+    return h.replace(/ /g, '') === 'hscode' ? 'hscode' : h;
+  };
 
   // ── A. Locate the header row (must be row 5 for the slicer) ─────────────────
   // Detect by columns common to every schema: "Currency" + "Value".
