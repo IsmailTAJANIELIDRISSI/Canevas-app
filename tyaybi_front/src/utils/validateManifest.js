@@ -311,7 +311,9 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
     if (wv != null && isFinite(wv)) weightSum += wv;
 
     const hs = str(row[C.hs]);
-    if (!/^\d{10}$/.test(hs)) flag('hs_code_invalid', rn, hs || '(vide)');
+    // The slicer only reads the first 2 digits (4 for chapter 85) to pick the NGP,
+    // so 6- to 10-digit HS codes (dots/spaces ignored, e.g. 3304.99.10) slice fine.
+    if (!/^\d{6,10}$/.test(hs.replace(/[.\s]/g, ''))) flag('hs_code_invalid', rn, hs || '(vide)');
 
     const phone = str(row[C.phone]);
     if (activeSchema.checkPhone !== false && phone && !/^\d{9,10}$/.test(phone)) {
@@ -370,7 +372,7 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
     currency_mismatch: 'Devise différente de celle déclarée',
     waybill_empty: 'Waybill Number vide', desc_empty: 'Description vide',
     pieces_invalid: 'Pieces non entier positif', value_invalid: 'Value non numérique/positive',
-    weight_invalid: 'Weight non numérique/positive', hs_code_invalid: 'hs Code ≠ 10 chiffres',
+    weight_invalid: 'Weight non numérique/positive', hs_code_invalid: 'hs Code ≠ 6–10 chiffres',
     phone_invalid: 'Phone ≠ 9–10 chiffres', city_empty: 'Receiver City vide',
     receiver_empty: 'Receiver Name vide', company_empty: 'Company vide',
     carton_empty: 'Carton or bag N° vide',

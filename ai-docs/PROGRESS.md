@@ -4,6 +4,20 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 49 — HS code: 6 to 10 digits accepted (AliExpress 8-digit codes)
+
+AliExpress manifest blocked by `hs Code ≠ 10 chiffres : 864 ligne(s)` (codes like
+`33049910`, 8 digits). The slicer only reads the first 2 digits of the HS column (4 for
+chapter 85) to choose the NGP, and Excelslice has no length check, so 8-digit codes slice
+correctly. `validateManifest.js`: the rule is now 6–10 digits (6 = international HS, 8 =
+China/AliExpress, 9 = 10-digit code that lost its leading 0); dots and spaces are ignored
+(`3304.99.10`). Empty, non-numeric or under-6-digit codes are still flagged.
+Verified: real manifest 607-52812815 with its HS column rewritten as 8 digits (text and number),
+9 digits and dotted → BLOCKED before, PASS now; 5 digits and "abc" still BLOCKED. All 103
+local manifests: no status changed, no other issue changed (only the message wording).
+
+---
+
 ## Session 48 — Declared Pcs vs distinct cartons is no longer checked
 
 User decision: "the app shouldn't verify carton pcs". `validateManifest.js`: the
