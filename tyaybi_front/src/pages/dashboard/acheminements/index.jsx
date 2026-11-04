@@ -881,9 +881,6 @@ function ManifestValidationPanel({ validation, onConfirm }) {
           {summary.declared_positions != null && summary.actual_distinct_waybills != null && (
             <>Positions déclarées : <b>{summary.declared_positions}</b> / LTA distinctes : <b>{summary.actual_distinct_waybills}</b>. </>
           )}
-          {summary.declared_pcs != null && summary.actual_distinct_cartons != null && (
-            <>Pcs déclarés : <b>{summary.declared_pcs}</b> / cartons distincts : <b>{summary.actual_distinct_cartons}</b>.</>
-          )}
         </div>
       )}
 

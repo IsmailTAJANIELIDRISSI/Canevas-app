@@ -4,6 +4,18 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 48 — Declared Pcs vs distinct cartons is no longer checked
+
+User decision: "the app shouldn't verify carton pcs". `validateManifest.js`: the
+`pcs_count_mismatch` check (header Pcs vs distinct "Carton or bag N°", WARNING/BLOCKER by
+tolerance) is removed; `acheminements/index.jsx` no longer shows "Pcs déclarés / cartons
+distincts" in the validation panel. Positions vs distinct waybills is still checked, and the
+per-row "carton vide" check is kept.
+Verified old vs new validator on all local manifests: 607-52812815 (76 pcs vs 70 cartons)
+BLOCKED → PASS; no other issue changed.
+
+---
+
 ## Session 47 — Accept "hsCode" (HS column: spaces and case ignored)
 
 ### Problem

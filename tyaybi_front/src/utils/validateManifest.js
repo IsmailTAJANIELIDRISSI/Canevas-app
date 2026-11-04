@@ -362,13 +362,8 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
       `L'en-tête déclare ${declaredPositions} Positions, mais ${waybills.size} numéros de LTA (Waybill) distincts ont été trouvés (écart de ${diff}). ${tail}`,
       3, 'A');
   }
-  if (declaredPcs != null && declaredPcs !== cartons.size) {
-    const diff = Math.abs(declaredPcs - cartons.size);
-    const sev = diff > countTolerance(declaredPcs) ? 'BLOCKER' : 'WARNING';
-    add(sev, 'pcs_count_mismatch',
-      `L'en-tête déclare ${declaredPcs} Pcs, mais ${cartons.size} « Carton or bag N° » distincts ont été trouvés (écart de ${diff}).`,
-      2, 'A');
-  }
+  // Declared Pcs vs distinct "Carton or bag N°" is NOT checked (business decision:
+  // the two often differ legitimately). The counts stay in the summary only.
 
   // ── Field-level aggregation → WARNING, escalate to BLOCKER if systematic ────
   const LABELS = {
