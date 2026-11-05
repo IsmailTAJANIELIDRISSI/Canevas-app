@@ -4,6 +4,19 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 50 — Phone never blocks; Moroccan international numbers accepted
+
+Manifest blocked by `Phone ≠ 9–10 chiffres : 495 ligne(s)` (`212677228230`,
+`00212670834779`). The phone is only copied to the output, never used to slice.
+`validateManifest.js`: before the length check, separators (space - . ( ) + /) are removed
+and a leading `212` / `00212` becomes `0` (`212677228230` → `0677228230`). `phone_invalid`
+is in `NEVER_BLOCK`: it stays a WARNING whatever the row count.
+Verified on 607-52812815 (Connote) with its Phone column rewritten: `212…`, `00212…`,
+`+212 6 77 …`, `0693-617499` → BLOCKED before, PASS now; `123` → WARNING (was BLOCKED).
+All 103 local manifests: no status or other issue changed.
+
+---
+
 ## Session 49 — HS code: 6 to 10 digits accepted (AliExpress 8-digit codes)
 
 AliExpress manifest blocked by `hs Code ≠ 10 chiffres : 864 ligne(s)` (codes like

@@ -316,7 +316,10 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
     if (!/^\d{6,10}$/.test(hs.replace(/[.\s]/g, ''))) flag('hs_code_invalid', rn, hs || '(vide)');
 
     const phone = str(row[C.phone]);
-    if (activeSchema.checkPhone !== false && phone && !/^\d{9,10}$/.test(phone)) {
+    // Separators are ignored and Moroccan international prefixes (212 / 00212 / +212)
+    // count as the local 0: 212677228230 → 0677228230, 0693-617499 → 0693617499.
+    const phoneLocal = phone.replace(/[\s\-.()+\/]/g, '').replace(/^(00)?212/, '0');
+    if (activeSchema.checkPhone !== false && phone && !/^\d{9,10}$/.test(phoneLocal)) {
       flag('phone_invalid', rn, phone);
     }
 
@@ -377,9 +380,11 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
     receiver_empty: 'Receiver Name vide', company_empty: 'Company vide',
     carton_empty: 'Carton or bag N° vide',
   };
+  const NEVER_BLOCK = new Set(['phone_invalid']);
   const escalateAt = Math.max(10, Math.ceil(summary.data_rows * 0.1)); // >10% ⇒ systematic ⇒ BLOCKER
   for (const [check, list] of Object.entries(bucket)) {
-    const sev = list.length > escalateAt ? 'BLOCKER' : 'WARNING';
+    // Phone is only copied to the output (never used to slice): never blocking.
+    const sev = list.length > escalateAt && !NEVER_BLOCK.has(check) ? 'BLOCKER' : 'WARNING';
     const examples = list.slice(0, MAX_EXAMPLES).map((e) => `ligne ${e.row} (« ${e.found} »)`).join(', ');
     const more = list.length > MAX_EXAMPLES ? `, … (+${list.length - MAX_EXAMPLES})` : '';
     add(sev, check, `${LABELS[check] || check} : ${list.length} ligne(s). Ex : ${examples}${more}.`);
