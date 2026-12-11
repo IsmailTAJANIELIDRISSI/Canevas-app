@@ -4,6 +4,21 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 51 — Gemini: 3.5-flash-lite first, model order adapts to overload
+
+For 3 days both 3.1 lite models answered 503 "high demand" on every call; only
+`gemini-3.5-flash-lite` worked, so each LTA spent 6 failed calls (~30 s) before reaching it.
+`tyaybi_back/index.js`:
+- `GEMINI_MODEL_FALLBACKS`: `gemini-3.5-flash-lite` moved first, rest unchanged.
+- `geminiModelOrder()`: the last model that answered is tried first; a model that stays
+  overloaded (503/429/fetch failed) through its 3 attempts goes to the end for 15 min
+  (`GEMINI_COOLDOWN_MS`), logged as "still overloaded — tried last…". In memory only.
+Verified with the real `supplementCurrencyFretViaVision` and a fake Gemini client: all up →
+1 call; 3.5-lite down → that LTA retries 3× then 3.1-preview answers, the next LTA calls
+3.1-preview directly; three models down → falls through to 3-flash-preview.
+
+---
+
 ## Session 50 — Phone never blocks; Moroccan international numbers accepted
 
 Manifest blocked by `Phone ≠ 9–10 chiffres : 495 ligne(s)` (`212677228230`,

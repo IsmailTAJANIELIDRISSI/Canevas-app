@@ -410,14 +410,34 @@ app.get("/exchange-rate", async (req, res) => {
 // Order from the benchmark on real work (PDF / screenshot / shipper reading): every model
 // that answered was 100% correct. Left out: 3.8-flash, 3.7-flash, flash-latest (503/504 on
 // every call), the 2.5 models (404) and 3.1-pro (no free quota). gemini-2.0-flash is retired.
+// Dec 2026: both 3.1 lite models answered 503 on every call for days while 3.5-flash-lite
+// worked, so 3.5-flash-lite is first.
 const GEMINI_MODEL_FALLBACKS = [
+  "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite-preview",
   "gemini-3.1-flash-lite",
-  "gemini-3.5-flash-lite",
   "gemini-3-flash-preview",
   "gemini-3.6-flash",
   "gemini-3.5-flash",
 ];
+
+// The order adapts while the backend runs: the last model that answered is tried first,
+// and a model that stayed overloaded (503/429) through all its attempts goes to the end
+// for GEMINI_COOLDOWN_MS. One overloaded model then no longer costs every LTA ~30 s of
+// retries. In memory only: a backend restart goes back to the list above.
+const GEMINI_COOLDOWN_MS = 15 * 60 * 1000;
+const geminiCooldownUntil = new Map(); // model -> timestamp (ms)
+let geminiLastGoodModel = null;
+function geminiModelOrder() {
+  const now = Date.now();
+  const cooling = (m) => (geminiCooldownUntil.get(m) || 0) > now;
+  const ready = GEMINI_MODEL_FALLBACKS.filter((m) => !cooling(m));
+  if (geminiLastGoodModel && ready.includes(geminiLastGoodModel)) {
+    ready.splice(ready.indexOf(geminiLastGoodModel), 1);
+    ready.unshift(geminiLastGoodModel);
+  }
+  return [...ready, ...GEMINI_MODEL_FALLBACKS.filter(cooling)];
+}
 
 const KNOWN_CURRENCY_RE =
   /\b(CNY|USD|HKD|EUR|GBP|JPY|CHF|SGD|AUD|CAD|MYR|THB|AED|SAR|KWD|QAR|TWD|NZD|ZAR)\b/i;
@@ -537,7 +557,7 @@ async function supplementCurrencyFretViaVision(pdfBuffer, log = console.log) {
 Respond ONLY in this exact JSON (no markdown):
 {"currency": "TWD", "total_prepaid": "575770.00"}`;
 
-  for (const modelName of GEMINI_MODEL_FALLBACKS) {
+  for (const modelName of geminiModelOrder()) {
     for (let attempt = 1; attempt <= GEMINI_MAX_ATTEMPTS; attempt++) {
       try {
         log(
@@ -591,6 +611,8 @@ Respond ONLY in this exact JSON (no markdown):
         log(
           `[mawb-extract] Gemini ${modelName} parsed: currency=${parsed.currency ?? "null"} total_prepaid=${fretValue ?? "null"}`,
         );
+        geminiLastGoodModel = modelName;
+        geminiCooldownUntil.delete(modelName);
         return {
           mawbCurrency: parsed.currency || null,
           fretValue: fretValue || null,
@@ -613,6 +635,12 @@ Respond ONLY in this exact JSON (no markdown):
           );
           await sleep(delayMs);
           continue;
+        }
+        if (isRetryableGeminiError(e.message)) {
+          geminiCooldownUntil.set(modelName, Date.now() + GEMINI_COOLDOWN_MS);
+          log(
+            `[mawb-extract] ${modelName} still overloaded — tried last for the next ${GEMINI_COOLDOWN_MS / 60000} min`,
+          );
         }
         break; // give up on this model, try the next fallback
       }
