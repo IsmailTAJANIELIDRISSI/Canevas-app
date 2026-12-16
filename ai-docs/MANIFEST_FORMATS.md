@@ -73,8 +73,19 @@ Même fichier que le Standard, mais la colonne H (le nom du destinataire) est in
 | Currency | Connote # | Sender Ref. | Piece Goods Descriptions | Piece | Value | Receiver Town | Contact | Receiver | Sender | Phone | Weight | Bag Number | HS Code |
 
 Attention : ce format a une colonne de plus que le Standard (**C = « Sender Ref. »** et
-**J = « Sender »**). Si l'une des deux manque, toutes les colonnes suivantes sont décalées et
-le fichier est bloqué.
+**J = « Sender »**).
+
+**Connote Skynet (sans « Sender »)** : accepté. Si la colonne « Sender » manque et que
+« Phone » suit directement « Receiver », l'application ajoute la colonne « Sender » entre les
+deux et la remplit avec « YuCan ». La correction est faite sur une copie en mémoire : le
+fichier dans PARTAGE n'est jamais modifié. Un message bleu sur la carte l'indique.
+
+| A | B | C | D | E | F | G | H | I | J | K | L | M |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Currency | Connote # | Sender Ref. | Piece Goods Descriptions | Piece | Value | Receiver Town | Contact | Receiver | Phone | Weight | Bag Number | HS Code |
+
+Si « Sender Ref. » (C) manque, toutes les colonnes suivantes sont décalées et le fichier est
+bloqué.
 
 ---
 

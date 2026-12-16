@@ -4,6 +4,21 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 53 — Skynet Connote without "Sender": column added automatically
+
+Skynet manifests come as Connote with no "Sender" column (`… Receiver | Phone | Weight |
+Bag Number | HS Code`), blocked on J5–N5. New `tyaybi_front/src/utils/fixManifestLayout.js`:
+when B5 = "Connote #", no "Sender" header, and "Phone" directly follows "Receiver", it inserts
+"Sender" there with "YuCan" in every non-blank data row. Cells are shifted in the worksheet
+(rows 5+ only), not rebuilt from values. Runs on an in-memory copy (PARTAGE is read-only).
+`acheminements/index.jsx` `handleExecute`: validation and slicing use that copy; the card
+shows a blue notice when a fix was applied.
+Verified on small synthetic files (3 rows, not full manifests): Skynet → header fixed,
+validator PASS, first DUM row identical to the same data as a normal Connote; normal Connote
+untouched; Skynet + "Receiver Address" also fixed.
+
+---
+
 ## Session 52 — Line 2: decimal weight ("1641,50kg") and "Currency" typos accepted
 
 `64Pcs 1641,50kg Currency:MAD` was blocked (the validator only accepted whole kg), and so was
