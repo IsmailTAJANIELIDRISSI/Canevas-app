@@ -15,6 +15,7 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { sliceManifest } from '@/utils/sliceManifest';
 import { validateManifest } from '@/utils/validateManifest';
+import { fixManifestLayout } from '@/utils/fixManifestLayout';
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
@@ -690,12 +691,16 @@ export default function Acheminements() {
     }
 
     const bytes = Uint8Array.from(atob(card.manifestB64), c => c.charCodeAt(0));
+    // Known layout fixes (e.g. Skynet Connote without "Sender") on an in-memory copy:
+    // the manifest in PARTAGE is read-only and is never written.
+    const { buffer: manifestBuffer, fixes: layoutFixes } = fixManifestLayout(bytes.buffer);
+    updateCard(card.ref, { layoutFixes });
 
     // ── Validate the manifest structure/data BEFORE slicing ──────────────────
     if (!skipValidation) {
       let validation;
       try {
-        validation = validateManifest(bytes.buffer, card.manifestName || `MAWB ${card.ref}`);
+        validation = validateManifest(manifestBuffer, card.manifestName || `MAWB ${card.ref}`);
       } catch (e) {
         validation = { status: 'BLOCKED', file: card.ref, summary: {}, issues: [{ severity: 'BLOCKER', check: 'validator_error', message: `Erreur de validation : ${e.message}` }] };
       }
@@ -714,7 +719,7 @@ export default function Acheminements() {
         ? card.blocageHawbs.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
         : [];
       const tauxusdOverride = card.blocage && card.blocageUsdRate ? parseFloat(card.blocageUsdRate) : null;
-      const sliceResult = sliceManifest(bytes.buffer, card.madValue, exclusionWaybills, tauxusdOverride);
+      const sliceResult = sliceManifest(manifestBuffer, card.madValue, exclusionWaybills, tauxusdOverride);
 
       // Same rule as Excelslice: a line still without NGP blocks generation.
       // No sliceResult is kept, so none of the download/save/email buttons can run.
@@ -1259,6 +1264,13 @@ function LtaCard({ card, onFretChange, onCurrencyChange, onExecute, onBlocageCha
                   <span className="text-red-500">Taux indisponible</span>
                 )}
               </div>
+
+              {/* Automatic layout fix applied to the in-memory copy of the manifest */}
+              {card.layoutFixes?.length > 0 && (
+                <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+                  {card.layoutFixes.map((f, i) => <div key={i}>ℹ️ {f}</div>)}
+                </div>
+              )}
 
               {/* Manifest validation result */}
               {card.validation && card.validation.status !== 'PASS' && card.status !== 'done' && (
