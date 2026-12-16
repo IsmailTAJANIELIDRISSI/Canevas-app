@@ -117,13 +117,17 @@ export function validateManifest(arrayBuffer, filename = 'manifest.xlsx') {
   }
 
   const pcsCell = str(jsonData[1]?.[0]);
-  const pcsMatch = pcsCell.match(/(\d+)\s*Pcs\s+(\d+)\s*kg\s+Currency\s*:\s*([A-Za-z]{2,4})/i);
+  // Weight may have decimals with a comma or a dot ("1641,50kg", "1641.50kg"), and the
+  // comma takes 1–2 digits only, like the slicer, so "1,641kg" (thousands) stays blocked. The
+  // "Currency" label is only checked by its start (typos like "Currencu" are accepted):
+  // the slicer reads only the two numbers on this line, never the label.
+  const pcsMatch = pcsCell.match(/(\d+)\s*Pcs\s+(\d+(?:\.\d+|,\d{1,2})?)\s*kg\s+Cur[a-z]*\s*:?\s*([A-Za-z]{2,4})/i);
   let declaredPcs = null, declaredKg = null, declaredCurrency = null;
   if (!pcsMatch) {
     add('BLOCKER', 'summary_line_invalid', `Ligne 2 (col A) : attendu « <N>Pcs <W>kg Currency:<CUR> », trouvé « ${pcsCell || '(vide)'} ».`, 2, 'A');
   } else {
     declaredPcs = parseInt(pcsMatch[1], 10);
-    declaredKg = parseFloat(pcsMatch[2]);
+    declaredKg = parseFloat(pcsMatch[2].replace(',', '.'));
     declaredCurrency = pcsMatch[3].toUpperCase();
   }
 

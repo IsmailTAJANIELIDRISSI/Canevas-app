@@ -4,6 +4,21 @@ _Populated as we work. Each entry = problem + solution + files changed._
 
 ---
 
+## Session 52 — Line 2: decimal weight ("1641,50kg") and "Currency" typos accepted
+
+`64Pcs 1641,50kg Currency:MAD` was blocked (the validator only accepted whole kg), and so was
+`Currencu:MAD`. Also found: the slicer read `1641,50kg` as 1641 kg (the ",50" was lost; same
+in Excelslice), and that gross weight is spread over the DUM sheets.
+- `validateManifest.js`: weight `\d+(\.\d+|,\d{1,2})?`, label `Cur[a-z]*`, colon optional.
+  A thousands comma (`1,641kg`) stays blocked: the slicer would read it as 1 kg.
+- `sliceManifest.js` and Excelslice `convertpdf.jsx` `extractColisAndPoidsBrut`: a comma with
+  1–2 digits after it is read as a decimal point before the numbers are taken.
+Verified on the functions themselves with 8 line-2 strings (no full-manifest run): validator
+and both slicers agree on every accepted string (1641, 1641.5 ×4); `1,641kg`, `64Pcs kg`,
+`hello` blocked.
+
+---
+
 ## Session 51 — Gemini: 3.5-flash-lite first, model order adapts to overload
 
 For 3 days both 3.1 lite models answered 503 "high demand" on every call; only

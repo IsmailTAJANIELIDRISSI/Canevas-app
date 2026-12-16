@@ -22,6 +22,9 @@ function extractNumber(str) {
 
 function extractColisAndPoidsBrut(text) {
   if (!text) throw new Error('Input text is undefined or empty.');
+  // Decimal comma in the weight ("1641,50kg") → "1641.50", otherwise ",50" was lost.
+  // 1–2 digits after the comma only, so a thousands separator ("1,641") is left alone.
+  text = String(text).replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');
   const matches = text.match(/\d+(\.\d+)?/g);
   if (!matches || matches.length < 2)
     throw new Error('Failed to extract both colis and poids brut from the text.');

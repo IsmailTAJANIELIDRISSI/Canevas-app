@@ -13,12 +13,15 @@ Source : `tyaybi_front/src/utils/validateManifest.js` (liste `SCHEMAS`).
 | Ligne | Contenu attendu (colonne A) | Exemple |
 |---|---|---|
 | 1 | `MAWB <numéro>` | `MAWB 607-52812815` |
-| 2 | `<N>Pcs <W>kg Currency:<DEVISE>` | `71Pcs 412kg Currency:USD` |
+| 2 | `<N>Pcs <W>kg Currency:<DEVISE>` | `71Pcs 412kg Currency:USD`, `64Pcs 1641,50kg Currency:MAD` |
 | 3 | `<P> Positions` | `173 Positions` |
 | 4 | Ligne de séparation (peut rester vide) | |
 | 5 | **Les en-têtes** (voir les formats ci-dessous) | |
 | 6 et + | Les lignes de données | |
 
+- Ligne 2 : le poids peut avoir des décimales avec une virgule ou un point (`1641,50kg`,
+  `1641.50kg`), mais pas de séparateur de milliers (`1,641kg` est bloqué). Une faute de frappe
+  dans « Currency » est acceptée (`Currencu`, `Curency`).
 - Les en-têtes doivent être **en ligne 5**. S'ils sont en ligne 4 ou 6, le fichier est bloqué
   (une ligne manque ou est en trop au-dessus).
 - La colonne **Currency** de chaque ligne de données doit être `MAD` ou `USD`. La lecture
